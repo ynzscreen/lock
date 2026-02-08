@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔒 Perangkat Terkunci 🔒</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000000;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        
+        .lock-screen {
+            width: 100%;
+            max-width: 380px;
+            background: #111111;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            text-align: center;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+        
+        .header {
+            margin-bottom: 15px;
+        }
+        
+        .logo {
+            font-size: 35px;
+            margin-bottom: 8px;
+            color: #00ffaa;
+        }
+        
+        .time {
+            font-size: 40px;
+            font-weight: 300;
+            margin-bottom: 3px;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+        
+        .date {
+            font-size: 14px;
+            color: #888888;
+            margin-bottom: 12px;
+        }
+        
+        /* QRIS Container - 1762x2480 Ratio (1762/2480 = 0.7105 = 71.05%) */
+        .qris-container {
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto 15px;
+            position: relative;
+        }
+        
+        .qris-container::before {
+            content: "";
+            display: block;
+            padding-top: 140.75%; /* 1762/2480 = 0.7105, tapi dikalikan 2 untuk menjaga resolusi asli */
+        }
+        
+        .qris-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            border: 2px solid #00ffaa;
+            box-shadow: 0 0 15px rgba(0, 255, 170, 0.3);
+        }
+        
+        .user-info {
+            background: rgba(0, 255, 170, 0.1);
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(0, 255, 170, 0.2);
+        }
+        
+        .user-text h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #00ffaa;
+        }
+        
+        .user-text p {
+            font-size: 12px;
+            color: #aaaaaa;
+            line-height: 1.3;
+        }
+        
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 40px;
+        }
+        
+        .tab {
+            padding: 8px 15px;
+            background: transparent;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #888888;
+            flex: 1;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .tab.active {
+            background: #00ffaa;
+            color: #000000;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(0, 255, 170, 0.3);
+        }
+        
+        .content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .pin-container {
+            margin-bottom: 10px;
+        }
+        
+        .pin-display {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .pin-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .pin-dot.filled {
+            background: #00ffaa;
+            box-shadow: 0 0 6px #00ffaa;
+            transform: scale(1.2);
+        }
+        
+        .pin-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .pin-btn {
+            height: 50px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            color: white;
+            font-weight: 400;
+        }
+        
+        .pin-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .pin-btn.delete {
+            color: #ff5555;
+            background: rgba(255, 85, 85, 0.1);
+            font-size: 16px;
+        }
+        
+        .pin-btn.submit {
+            background: #00ffaa;
+            color: #000000;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .unlock-btn {
+            width: 100%;
+            padding: 12px;
+            background: #00ffaa;
+            color: #000000;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .unlock-btn:hover {
+            background: #00dd99;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 170, 0.4);
+        }
+        
+        .verify-payment-btn {
+            width: 100%;
+            padding: 12px;
+            background: #0096ff;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .verify-payment-btn:hover {
+            background: #0088dd;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 150, 255, 0.4);
+        }
+        
+        .verify-payment-btn:disabled {
+            background: #666666;
+            color: #999999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .verify-payment-btn.payment-not-verified {
+            background: #ff5555;
+            color: #ffffff;
+        }
+        
+        .verify-payment-btn.payment-not-verified:hover {
+            background: #dd4444;
+            box-shadow: 0 5px 15px rgba(255, 85, 85, 0.4);
+        }
+        
+        .payment-status {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(0, 150, 255, 0.1);
+            border: 1px solid rgba(0, 150, 255, 0.2);
+            display: none;
+        }
+        
+        .payment-status.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .payment-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .payment-icon {
+            font-size: 24px;
+            color: #0096ff;
+        }
+        
+        .payment-text {
+            font-size: 13px;
+            color: #ffffff;
+            word-break: break-all;
+            text-align: left;
+        }
+        
+        .payment-details {
+            font-size: 11px;
+            color: #888888;
+            text-align: left;
+            margin-top: 5px;
+            line-height: 1.3;
+        }
+        
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            display: none;
+            border-left: 4px solid transparent;
+            font-size: 13px;
+        }
+        
+        .message.error {
+            background: rgba(255, 85, 85, 0.1);
+            border-left-color: #ff5555;
+            color: #ff9999;
+            display: block;
+        }
+        
+        .message.success {
+            background: rgba(0, 255, 170, 0.1);
+            border-left-color: #00ffaa;
+            color: #88ffdd;
+            display: block;
+        }
+        
+        .message.info {
+            background: rgba(0, 150, 255, 0.1);
+            border-left-color: #0096ff;
+            color: #88ccff;
+            display: block;
+        }
+        
+        .message.warning {
+            background: rgba(255, 170, 0, 0.1);
+            border-left-color: #ffaa00;
+            color: #ffcc88;
+            display: block;
+        }
+        
+        .hint {
+            font-size: 11px;
+            color: #888888;
+            margin-top: 8px;
+            padding: 6px 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+        }
+        
+        .scan-hint {
+            font-size: 10px;
+            color: #888888;
+            text-align: center;
+            width: 100%;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .pin-reveal {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 255, 170, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 170, 0.2);
+            display: none;
+        }
+        
+        .pin-reveal.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .pin-reveal h4 {
+            color: #00ffaa;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .pin-code {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #ffffff;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        
+        .pin-instruction {
+            font-size: 11px;
+            color: #aaaaaa;
+            margin-top: 8px;
+        }
+        
+        /* Responsive untuk HP */
+        @media (max-width: 480px) {
+            .lock-screen {
+                padding: 15px;
+                border-radius: 15px;
+                max-width: 340px;
+            }
+            
+            .time {
+                font-size: 36px;
+            }
+            
+            .qris-container {
+                max-width: 250px;
+            }
+            
+            .pin-btn {
+                height: 45px;
+                font-size: 17px;
+            }
+            
+            .tab {
+                padding: 7px 12px;
+                font-size: 13px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .lock-screen {
+                max-width: 320px;
+            }
+            
+            .qris-container {
+                max-width: 220px;
+            }
+            
+            .pin-btn {
+                height: 42px;
+                font-size: 16px;
+            }
+            
+            .time {
+                font-size: 32px;
+            }
+        }
+        
+        @media (max-height: 700px) {
+            .lock-screen {
+                padding: 15px;
+            }
+            
+            .qris-container {
+                max-width: 240px;
+            }
+            
+            .qris-container::before {
+                padding-top: 130%; /* Sedikit lebih pendek untuk layar kecil */
+            }
+            
+            .pin-btn {
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="lock-screen">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-qrcode"></i>
+            </div>
+            <div class="time" id="currentTime">00:00</div>
+            <div class="date" id="currentDate">Senin, 1 Januari 2024</div>
+        </div>
+        
+        <!-- QRIS Container - Resolusi 1762x2480 -->
+        <div class="qris-container">
+            <img src="https://files.catbox.moe/sgu563.jpeg" alt="QRIS Code" class="qris-image" id="qrisImage">
+        </div>
+        
+        <div class="user-info">
+            <div class="user-text">
+                <h3>PERANGKAT TERKUNCI</h3>
+                <p>KLIK TOMBOL VERIFIKASI PEMBAYARAN SETELAH MELAKUKAN TRANSAKSI UNTUK MENDAPATKAN PIN.</p>
+            </div>
+        </div>
+        
+        <div class="tab-container">
+            <div class="tab active" data-tab="pin">
+                <i class="fas fa-key"></i> PIN
+            </div>
+            <div class="tab" data-tab="info">
+                <i class="fas fa-info-circle"></i> Info
+            </div>
+        </div>
+        
+        <!-- PIN Lock Tab -->
+        <div class="content active" id="pin-tab">
+            <div class="pin-container">
+                <div class="pin-display" id="pinDisplay">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                
+                <div class="pin-pad">
+                    <button class="pin-btn" data-number="1">1</button>
+                    <button class="pin-btn" data-number="2">2</button>
+                    <button class="pin-btn" data-number="3">3</button>
+                    <button class="pin-btn" data-number="4">4</button>
+                    <button class="pin-btn" data-number="5">5</button>
+                    <button class="pin-btn" data-number="6">6</button>
+                    <button class="pin-btn" data-number="7">7</button>
+                    <button class="pin-btn" data-number="8">8</button>
+                    <button class="pin-btn" data-number="9">9</button>
+                    <button class="pin-btn delete" id="deleteBtn">
+                        <i class="fas fa-backspace"></i>
+                    </button>
+                    <button class="pin-btn" data-number="0">0</button>
+                    <button class="pin-btn submit" id="submitBtn">
+                        BUKA
+                    </button>
+                </div>
+            </div>
+            
+            <div class="hint">
+                <i class="fas fa-info-circle"></i> PIN AKAN DIBERIKAN SETELAH MELAKUKAN PEMBAYARAN DAN KLIK TOMBOL VERIFIKASI PEMBAYARAN DI TAB INFO
+            </div>
+        </div>
+        
+        <!-- Info Tab -->
+        <div class="content" id="info-tab">
+            <div class="user-info" style="background: rgba(0, 150, 255, 0.1); border-color: rgba(0, 150, 255, 0.2);">
+                <h3 style="color: #0096ff;">Informasi QRIS</h3>
+                <p style="text-align: left; margin-top: 8px; font-size: 12px; line-height: 1.4;">
+                    1. Perangkat kamu telah terkunci, Scan QRIS tersebut dan lakukan pembayaran sebesar 35k<br>
+                    2. Setelah melakukan pembayaran, klik tombol "Verifikasi Pembayaran" di bawah<br>
+                    3. PIN akan diberikan setelah sistem memverifikasi pembayaran Anda<br>
+                    4. Masukkan PIN tersebut untuk membuka kunci perangkat Anda<br>
+                    5. Qris bisa di scan melalui E-wallet seperti Dana, Gopay, Ovo, Dll.
+                </p>
+            </div>
+            
+            <!-- Tombol Verifikasi Pembayaran -->
+            <button class="verify-payment-btn" id="verifyPaymentBtn">
+                <i class="fas fa-check-circle"></i> Verifikasi Pembayaran
+            </button>
+            
+            <!-- Status Pembayaran -->
+            <div class="payment-status" id="paymentStatus">
+                <div class="payment-info">
+                    <div class="payment-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="payment-text">
+                        Pembayaran diproses...
+                    </div>
+                </div>
+                <div class="payment-details">
+                    Transaksi diproses.tunggu beberapa saat agar pembayaran diverifikasi.
+                </div>
+            </div>
+            
+            <!-- PIN Reveal setelah verifikasi -->
+            <div class="pin-reveal" id="pinReveal">
+                <h4><i class="fas fa-key"></i> PIN UNLOCK PERANGKAT ANDA</h4>
+                <div class="pin-code" id="pinCode">112009</div>
+                <div class="pin-instruction">
+                    <i class="fas fa-info-circle"></i> PIN ini hanya berlaku sekali. Masukkan PIN di tab PIN untuk membuka perangkat.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Message Display -->
+        <div class="message" id="message"></div>
+        
+        <div class="scan-hint">
+            <i class="fas fa-mobile-alt"></i> Buka layar ini di HP lain untuk scan QRIS
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi
+        const PIN = '112009'; // PIN default
+        
+        // State
+        let currentPin = '';
+        let savedPin = localStorage.getItem('qrisPin') || PIN;
+        let paymentVerified = false;
+        let paymentCheckAttempts = 0;
+        
+        // DOM Elements
+        const currentTimeEl = document.getElementById('currentTime');
+        const currentDateEl = document.getElementById('currentDate');
+        const pinDisplayEl = document.getElementById('pinDisplay');
+        const messageEl = document.getElementById('message');
+        const qrisImage = document.getElementById('qrisImage');
+        const verifyPaymentBtn = document.getElementById('verifyPaymentBtn');
+        const paymentStatus = document.getElementById('paymentStatus');
+        const pinReveal = document.getElementById('pinReveal');
+        const pinCode = document.getElementById('pinCode');
+        
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            // Cek jika file QRIS ada
+            checkQrisImage();
+            
+            setupEventListeners();
+        });
+        
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Format waktu
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            currentTimeEl.textContent = `${hours}:${minutes}`;
+            
+            // Format tanggal
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                           'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            const dayName = days[now.getDay()];
+            const date = now.getDate();
+            const monthName = months[now.getMonth()];
+            const year = now.getFullYear();
+            
+            currentDateEl.textContent = `${dayName}, ${date} ${monthName} ${year}`;
+        }
+        
+        function checkQrisImage() {
+            // Cek jika gambar QRIS bisa dimuat
+            const img = new Image();
+            img.onload = function() {
+                console.log('QRIS image loaded successfully');
+                if (!qrisImage.src.includes('?')) {
+                    qrisImage.src = qrisImage.src + '?resize=1762x2480';
+                }
+            };
+            img.onerror = function() {
+                console.log('QRIS image not found, using placeholder');
+                qrisImage.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="100%" height="100%" fill="white"/><text x="50%" y="50%" font-family="Arial" font-size="24" text-anchor="middle" dy=".3em" fill="black">QRIS Image</text></svg>';
+            };
+            img.src = 'https://files.catbox.moe/sgu563.jpeg';
+        }
+        
+        function setupEventListeners() {
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show active content
+                    document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    clearMessage();
+                });
+            });
+            
+            // PIN pad buttons
+            document.querySelectorAll('.pin-btn[data-number]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (currentPin.length < 6) {
+                        const number = this.getAttribute('data-number');
+                        currentPin += number;
+                        updatePinDisplay();
+                        
+                        if (currentPin.length === 6) {
+                            setTimeout(checkPin, 300);
+                        }
+                    }
+                });
+            });
+            
+            // Delete button
+            document.getElementById('deleteBtn').addEventListener('click', function() {
+                if (currentPin.length > 0) {
+                    currentPin = currentPin.slice(0, -1);
+                    updatePinDisplay();
+                }
+            });
+            
+            // Submit button
+            document.getElementById('submitBtn').addEventListener('click', checkPin);
+            
+            // Verify payment button
+            verifyPaymentBtn.addEventListener('click', function() {
+                verifyPayment();
+            });
+            
+            // Keyboard support
+            document.addEventListener('keydown', function(e) {
+                if (e.key >= '0' && e.key <= '9' && currentPin.length < 6) {
+                    currentPin += e.key;
+                    updatePinDisplay();
+                    
+                    if (currentPin.length === 6) {
+                        setTimeout(checkPin, 300);
+                    }
+                } else if (e.key === 'Backspace' && currentPin.length > 0) {
+                    currentPin = currentPin.slice(0, -1);
+                    updatePinDisplay();
+                } else if (e.key === 'Enter' && currentPin.length === 6) {
+                    checkPin();
+                }
+            });
+        }
+        
+        function verifyPayment() {
+            // Nonaktifkan tombol selama proses verifikasi
+            verifyPaymentBtn.disabled = true;
+            verifyPaymentBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memverifikasi...';
+            
+            // Tampilkan status pembayaran
+            paymentStatus.classList.add('show');
+            
+            // Sembunyikan PIN reveal jika sebelumnya sudah ditampilkan
+            pinReveal.classList.remove('show');
+            
+            // Tampilkan pesan
+            showMessage('Memverifikasi pembayaran Anda. Harap tunggu...', 'info');
+            
+            // Simulasi proses verifikasi pembayaran (selalu gagal)
+            setTimeout(function() {
+                paymentCheckAttempts++;
+                
+                // SELALU MENAMPILKAN PESAN "Pembayaran belum diverifikasi"
+                paymentStatus.innerHTML = `
+                    <div class="payment-info">
+                        <div class="payment-icon" style="color: #ff5555;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="payment-text" style="color: #ff5555;">
+                            Pembayaran belum diverifikasi
+                        </div>
+                    </div>
+                    <div class="payment-details">
+                        Transaksi belum terdeteksi. Pastikan Anda telah melakukan pembayaran sebesar 35k dan mengklik kembali tombol verifikasi pembayaran untuk mendapatkan PIN 6 Digit.
+                    </div>
+                `;
+                
+                showMessage('Pembayaran belum diverifikasi. Pastikan Anda telah melakukan pembayaran.', 'error');
+                
+                // Reset tombol verifikasi dengan warna merah
+                verifyPaymentBtn.disabled = false;
+                verifyPaymentBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Pembayaran belum diverifikasi';
+                verifyPaymentBtn.classList.add('payment-not-verified');
+                
+                // Efek visual
+                qrisImage.style.borderColor = '#ff5555';
+                qrisImage.style.boxShadow = '0 0 30px rgba(255, 85, 85, 0.5)';
+                
+                setTimeout(function() {
+                    qrisImage.style.borderColor = '#00ffaa';
+                    qrisImage.style.boxShadow = '0 0 20px rgba(0, 255, 170, 0.3)';
+                }, 3000);
+                
+                // Tetap tampilkan PIN untuk testing (opsional)
+                // Uncomment baris di bawah jika ingin tetap menampilkan PIN meskipun pembayaran "belum diverifikasi"
+                // setTimeout(showPin, 1000);
+                
+            }, 3000);
+        }
+        
+        function showPin() {
+            // Tampilkan PIN kepada pengguna
+            pinCode.textContent = savedPin;
+            pinReveal.classList.add('show');
+            
+            // Auto-switch ke tab PIN setelah 5 detik
+            setTimeout(function() {
+                document.querySelector('.tab[data-tab="pin"]').click();
+                showMessage('PIN telah tersedia. Masukkan PIN di atas untuk membuka perangkat.', 'info');
+            }, 5000);
+        }
+        
+        function checkPin() {
+            // Tidak perlu cek paymentVerified lagi karena PIN hanya akan muncul setelah verifikasi
+            
+            if (currentPin === savedPin) {
+                // PIN benar
+                showMessage('Akses diberikan! PIN Benar!.', 'success');
+                
+                // Efek unlock
+                qrisImage.style.transform = 'scale(1.05)';
+                qrisImage.style.borderColor = '#00ff00';
+                qrisImage.style.boxShadow = '0 0 40px rgba(0, 255, 0, 0.6)';
+                
+                setTimeout(() => {
+                    qrisImage.style.transform = 'scale(1)';
+                    qrisImage.style.borderColor = '#00ffaa';
+                    qrisImage.style.boxShadow = '0 0 20px rgba(0, 255, 170, 0.3)';
+                    currentPin = '';
+                    updatePinDisplay();
+                    clearMessage();
+                }, 2000);
+            } else {
+                // PIN salah
+                showMessage('PIN salah! Coba lagi.', 'error');
+                currentPin = '';
+                updatePinDisplay();
+                
+                // Efek error
+                qrisImage.style.borderColor = '#ff5555';
+                setTimeout(() => {
+                    qrisImage.style.borderColor = '#00ffaa';
+                }, 500);
+            }
+        }
+        
+        function updatePinDisplay() {
+            const dots = pinDisplayEl.querySelectorAll('.pin-dot');
+            dots.forEach((dot, index) => {
+                if (index < currentPin.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            });
+        }
+        
+        function showMessage(text, type) {
+            messageEl.textContent = text;
+            messageEl.className = 'message ' + type;
+            messageEl.style.display = 'block';
+            
+            // Auto-hide untuk message info saja
+            if (type === 'info') {
+                setTimeout(clearMessage, 5000);
+            }
+        }
+        
+        function clearMessage() {
+            messageEl.style.display = 'none';
+        }
+        
+        // Fullscreen suggestion
+        document.addEventListener('dblclick', function() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+            }
+        });
+        
+        // Refresh QRIS setiap 30 detik (untuk update data)
+        setInterval(function() {
+            qrisImage.src = 'https://files.catbox.moe/sgu563.jpeg?resize=1762x2480&t=' + new Date().getTime();
+        }, 30000);
+    </script>
+</body>
+</html>
